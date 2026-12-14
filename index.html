@@ -298,12 +298,32 @@ function showShiftAbsence(from,to){
  perfTable(content,['اسم الفرد','تاريخ الغياب'],shiftAbsenceRows(rows,from,to).map(([name,date])=>[name,hijriText(date)]));
  if(!dialog.open)dialog.showModal();
 }
+function showShiftTypeSummary(title,details){
+ let dialog=$('shiftTypeDialog');
+ if(!dialog){
+  dialog=perfEl('dialog',undefined,document.body);dialog.id='shiftTypeDialog';dialog.className='shift-extras-dialog noPrint';
+  dialog.setAttribute('aria-labelledby','shiftTypeTitle');
+  const heading=perfEl('h2','',dialog);heading.id='shiftTypeTitle';
+  const content=perfEl('div',undefined,dialog);content.id='shiftTypeContent';
+  const close=perfEl('button','إغلاق',dialog);close.type='button';close.className='primary';close.onclick=()=>dialog.close();
+  dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}});
+ }
+ $('shiftTypeTitle').textContent=title;
+ const content=$('shiftTypeContent');content.replaceChildren();
+ perfTable(content,['النوع','العدد'],details);
+ if(!dialog.open)dialog.showModal();
+}
 function perfShiftSummary(parent,from,to){
- perfTable(parent,['المجهود','العدد'],shiftReportRows(from,to));
- const actions=new Map([['الرخص والتعديات',()=>showShiftExtras(from,to)],['أيام الغياب',()=>showShiftAbsence(from,to)]]);
+ const totals=shiftReportRows(from,to);
+ const scoped=rows.filter(r=>perfInRange(r.values[17],from,to));
+ const details=new Map(config.groups.map(([label,i])=>[label,perfTypeCounts(scoped,r=>i===15?violationDetailLabel(r.values):r.values[i],r=>r.values[i===15?16:i+2])]));
+ details.set('الرخص والتعديات',perfTypeCounts(shiftExtraRows(rows,from,to),r=>r.values[22],()=>1));
+ details.set('أيام الغياب',totals.find(([label])=>label==='أيام الغياب')[1]?[['غياب',totals.find(([label])=>label==='أيام الغياب')[1]]]:[]);
+ details.set('إجمالي المجهود',totals.filter(([label,count])=>label!=='إجمالي المجهود'&&label!=='أيام الغياب'&&count>0));
+ perfTable(parent,['المجهود','العدد'],totals);
  for(const row of parent.querySelectorAll('tbody tr')){
-  const title=row.cells[0].textContent,action=actions.get(title);if(!action)continue;
-  for(const cell of row.cells){const label=cell.textContent;cell.replaceChildren();const b=perfEl('button',label,cell);b.type='button';b.className='perf-disclosure';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label','عرض '+title+': '+label);b.onclick=action;}
+  const title=row.cells[0].textContent;
+  for(const cell of row.cells){const label=cell.textContent;cell.replaceChildren();const b=perfEl('button',label,cell);b.type='button';b.className='perf-disclosure';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label','عرض '+title+': '+label);b.onclick=()=>showShiftTypeSummary(title,details.get(title)||[]);}
  }
 }
 function renderPerformance(){let sel;try{sel=perfSelection()}catch(e){return false}const {from,to,data}=sel;const target=$('performanceResults');target.replaceChildren();const shiftSummary=$('shiftPeriodSummary');shiftSummary.replaceChildren();perfShiftSummary(shiftSummary,from,to);performanceNotice(from,to,data);$('performancePeriod').textContent='الفترة: '+(from?hijriText(from):'من البداية')+' — '+(to?hijriText(to):'حتى آخر سجل');if(!data.length)perfEl('p','أضف الأفراد أو استورد السجلات أولاً.',target);for(const p of data){const card=perfEl('article',undefined,target);card.className='perf-card';perfEl('h3',p.name,card);perfEl('h4','مجهود الفرد',card);perfEl('p',from&&from===to?hijriText(from):(hijriText(from)||'من البداية')+' — '+(hijriText(to)||'حتى آخر سجل'),card);perfExpandableTable(card,perfPersonRows(p,from,to),p,from,to);}return true}
