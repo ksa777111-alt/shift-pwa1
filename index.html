@@ -123,7 +123,7 @@ for(const native of document.querySelectorAll('input[type=date]')){
  if(native.form)native.form.addEventListener('reset',()=>setTimeout(()=>{if(native.form!==$('form')||!editing)syncHijriDates()},0));
  hijriControls.push({native,visible});
 }
-function syncHijriDates(){for(const {native,visible} of hijriControls){visible.value=hijriText(native.value);visible.setCustomValidity('');if(native.id==='f17'){visible.readOnly=false;visible.title=editing?'تاريخ السجل الأصلي، قابل للتعديل':'تاريخ اليوم تلقائياً، قابل للتعديل';}if(native.id==='member-license')visible.placeholder=hijriText(today())+' — أدخل تاريخ الانتهاء الصحيح';}}
+function syncHijriDates(){for(const {native,visible} of hijriControls){visible.value=hijriText(native.value);visible.setCustomValidity('');if(native.id==='f17'){visible.readOnly=true;visible.title=editing?'اضغط لاختيار تاريخ السجل الهجري':'تاريخ اليوم تلقائياً؛ اضغط لاختيار تاريخ آخر';}if(native.id==='member-license')visible.placeholder=hijriText(today())+' — أدخل تاريخ الانتهاء الصحيح';}}
 function syncAutomaticShiftDate(){const iso=today();if(editing||iso===shiftAutoDay)return;for(const h of hijriControls){if(!['f17','f20','f27','f28','from','to','performanceFrom','performanceTo'].includes(h.native.id))continue;if(h.native.id==='f17'&&shiftDateManual)continue;if(h.native.value===shiftAutoDay&&h.visible.checkValidity()&&document.activeElement!==h.visible){h.native.value=iso;h.visible.value=hijriText(iso);h.native.dispatchEvent(new Event('change'));}}shiftAutoDay=iso;}
 window.syncHijriDates=syncHijriDates;
 $('form').addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true;$('message').textContent='لم يتم الحفظ: تحقق من '+(e.target.getAttribute('aria-label')||e.target.closest('label')?.textContent||'الخانات المطلوبة')+' — '+e.target.validationMessage;},true);
@@ -341,6 +341,25 @@ function setupPerformanceCalendar(){
  const previous=closePerformance;closePerformance=function(){close();previous()};paint();
 }
 setupPerformanceCalendar();
+function setupShiftDateCalendar(){
+ const h=hijriControls.find(h=>h.native.id==='f17');if(!h)return;
+ const dialog=document.createElement('dialog');dialog.id='shiftDateCalendar';dialog.className='shift-extras-dialog noPrint';dialog.setAttribute('aria-labelledby','shiftCalendarTitle');
+ dialog.innerHTML='<div class="perf-picker"><h3 id="shiftCalendarTitle">اختر تاريخ الوردية الهجري</h3><div class="perf-picker-head"><button type="button" id="shiftCalendarPrev" aria-label="الشهر السابق">‹</button><select id="shiftCalendarMonth" aria-label="الشهر الهجري"></select><select id="shiftCalendarYear" aria-label="السنة الهجرية"></select><button type="button" id="shiftCalendarNext" aria-label="الشهر التالي">›</button></div><div id="shiftCalendarDays" class="perf-picker-days"></div><div class="actions"><button type="button" id="shiftCalendarToday">اليوم</button><button type="button" id="shiftCalendarClose">إغلاق</button></div></div>';
+ document.body.append(dialog);
+ const month=$('shiftCalendarMonth'),year=$('shiftCalendarYear'),grid=$('shiftCalendarDays');
+ ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'].forEach((v,i)=>month.add(new Option(v,String(i+1))));
+ for(let y=1300;y<=1500;y++)year.add(new Option(y+' هـ',String(y)));
+ h.visible.readOnly=true;h.visible.style.cursor='pointer';h.visible.setAttribute('role','button');h.visible.setAttribute('aria-haspopup','dialog');h.visible.setAttribute('aria-controls',dialog.id);h.visible.setAttribute('aria-expanded','false');
+ function pick(iso,automatic=false){shiftDateManual=automatic?!!editing:true;h.native.value=iso;h.visible.value=hijriText(iso);h.visible.setCustomValidity('');h.native.dispatchEvent(new Event('change',{bubbles:true}));dialog.close()}
+ function draw(){const y=+year.value,m=+month.value,days=perfMonthDays(y,m);grid.replaceChildren();['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'].forEach(n=>{const el=document.createElement('span');el.className='perf-weekday';el.textContent=n;grid.append(el)});if(days.length){for(let i=0;i<days[0].weekday;i++)grid.append(document.createElement('span'));const now=today();for(const d of days){const b=document.createElement('button');b.type='button';b.textContent=String(d.day);b.setAttribute('aria-label',hijriText(d.iso));if(h.native.value===d.iso)b.classList.add('active');if(d.iso===now)b.classList.add('is-today');b.onclick=()=>pick(d.iso);grid.append(b)}}$('shiftCalendarPrev').disabled=y===1300&&m===1;$('shiftCalendarNext').disabled=y===1500&&m===12}
+ function move(delta){let y=+year.value,m=+month.value+delta;if(m===0){m=12;y--}if(m===13){m=1;y++}if(y<1300||y>1500)return;year.value=String(y);month.value=String(m);draw()}
+ function open(){if(dialog.open)return;syncAutomaticShiftDate();const p=hijriParts(h.native.value||today())||hijriParts(today());year.value=String(Math.max(1300,Math.min(1500,p[0])));month.value=String(p[1]);draw();dialog.showModal();h.visible.setAttribute('aria-expanded','true')}
+ h.visible.addEventListener('click',open);h.visible.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+ month.onchange=year.onchange=draw;$('shiftCalendarPrev').onclick=()=>move(-1);$('shiftCalendarNext').onclick=()=>move(1);$('shiftCalendarToday').onclick=()=>pick(today(),true);$('shiftCalendarClose').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>h.visible.setAttribute('aria-expanded','false'));
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}});
+}
+setupShiftDateCalendar();
 $('performanceTodayOnly').onclick=()=>setPerformanceDates(today(),today());
 function setRecordDates(from,to){$('from').value=from;$('to').value=to;for(const h of hijriControls.filter(h=>['from','to'].includes(h.native.id))){h.visible.value=hijriText(h.native.value);h.visible.setCustomValidity('');}render();}
 $('recordsAllDates').onclick=()=>setRecordDates('','');$('recordsToday').onclick=()=>setRecordDates(today(),today());
