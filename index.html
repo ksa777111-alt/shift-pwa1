@@ -11,8 +11,8 @@ nav{flex-wrap:wrap}nav button{flex:1 1 28%}.perf-card{border:1px solid #dae5e1;b
 </style><header><small>دوريات الأمن • الوردية الثالثة</small><h1>مجهود الوردية</h1><small>سجل العمل الميداني | ١٤٤٨ هـ</small></header><main><div class="stats"><div class="card"><span class="muted">السجلات المحفوظة</span><strong id="total">0</strong></div><div class="card"><span class="muted">إجمالي المجهود</span><strong id="effort">0</strong></div></div><nav class="noPrint"><button id="newTab" class="active">＋ تسجيل مجهود</button><button id="listTab">السجل والتقارير</button><button id="membersTab">الأفراد</button><button id="backupTab">النسخ الاحتياطي</button><button id="performanceTab">أداء الأفراد</button><button id="workScheduleTab">جدول العمل</button></nav>
 <div id="formPage"><form id="form"><section><h2>بيانات الدورية</h2><div class="grid" id="base"></div></section><h2>الضبطيات والمجهود</h2><div id="groups"></div><details><summary>الرخص والتعديات</summary><div class="grid" id="extra"></div></details><details><summary>الغياب</summary><div class="grid" id="absence"></div></details><div class="actions"><button type="submit" class="primary" id="save">حفظ المجهود</button><button type="reset">مسح الخانات</button></div><p class="notice" id="message" aria-live="polite">يحفظ السجل داخل المتصفح على هذا الجهاز فقط.</p></form></div>
 <div id="listPage" class="hidden"><section class="noPrint"><h2>تصفية التقارير</h2><div class="grid"><label>من تاريخ هجري<input type="date" id="from"></label><label>إلى تاريخ هجري<input type="date" id="to"></label></div><div class="actions" style="margin-top:12px"><button type="button" id="recordsAllDates">جميع الفترات</button><button type="button" id="recordsToday">اليوم فقط</button><button id="csv">تصدير Excel (CSV)</button><button id="print">طباعة / PDF</button><button type="button" id="clearEffortLog" style="color:#a11c1c;border-color:#e3b5b5">مسح سجل المجهود بالكامل</button></div></section><section><h2>ملخص المجهود</h2><div id="summary"></div></section><section><h2>السجلات <span class="pill" id="count"></span></h2><div id="entries"></div></section></div><div id="membersPage" class="hidden"><section><h2>إدارة الأفراد والآليات</h2><div class="actions"><button id="memberAdd" class="primary">＋ إضافة فرد جديد</button><button id="importMembers">استيراد بيانات الأفراد</button><input id="membersFile" type="file" accept=".json,application/json" hidden style="display:none"></div><p class="muted">حذف الفرد من القائمة لا يحذف سجلات المجهود السابقة.</p><div id="memberList"></div></section><section id="memberEditor" class="hidden"><h2 id="memberTitle">إضافة فرد</h2><form id="memberForm"><div class="grid" id="memberFields"></div><div class="actions" style="margin-top:14px"><button class="primary" type="submit">حفظ بيانات الفرد</button><button type="button" id="memberCancel">إلغاء</button></div></form></section></div><div id="backupPage" class="hidden noPrint"><section><h2>النسخ الاحتياطي</h2><p class="notice">احفظ نسخة كاملة من سجلات المجهود والغياب والرخص والتعديات والأفراد والآليات والرموز وأسباب الغياب المضافة. تحفظ البيانات على جهازك فقط ولا ترسل إلى GitHub.</p><p id="backupStats" class="muted"></p><div class="actions"><button id="backupExport" type="button" class="primary">تصدير نسخة احتياطية</button></div><h2 style="margin-top:20px">استيراد نسخة احتياطية</h2><label>طريقة الاستيراد<select id="backupMode"><option value="merge">دمج مع البيانات الحالية (دون حذفها)</option><option value="replace">استعادة كاملة (استبدال البيانات الحالية)</option></select></label><div class="actions" style="margin-top:12px"><button id="backupImport" type="button">اختيار ملف النسخة واستيراده</button><input id="backupFile" type="file" accept=".json,application/json" hidden style="display:none"></div><p class="notice" id="backupStatus" role="status">ملف JSON يحتوي على بيانات خاصة غير مشفرة. احفظه في مكان آمن ولا تشاركه.</p></section></div><div id="performancePage" class="hidden"><section class="noPrint"><h2>تقرير أداء الأفراد</h2><div class="grid"><label class="wide">الفرد<select id="performanceMember"><option value="">جميع الأفراد</option></select></label><label>من تاريخ هجري<input type="date" id="performanceFrom"></label><label>إلى تاريخ هجري<input type="date" id="performanceTo"></label></div><p class="muted">اختر اليوم أو حدد تاريخاً واحداً بوضع نفس التاريخ في الخانتين، أو اختر فترة.</p><p class="notice" id="performanceDataNotice" aria-live="polite"></p><div class="actions" style="margin-bottom:10px"><button id="performanceTodayOnly" type="button">اليوم / يوم واحد</button><button id="performanceAllDates" type="button">جميع الفترات</button><button id="performanceStoredDates" type="button">الفترة المتاحة</button></div><div class="actions"><button id="performanceRun" type="button" class="primary">عرض التقرير</button><button id="performanceCsv" type="button">تصدير Excel (CSV)</button><button id="performancePrint" type="button">طباعة / PDF</button></div></section><section><h2>تقرير أداء الوردية الثالثة</h2><p id="performancePeriod"></p><article class="perf-card"><h3>المجهود الكلي للوردية</h3><p class="muted">يُحسب كل سجل مرة واحدة دون مضاعفة بين السائق والتعزيز، ويشمل جميع الأفراد في الفترة المحددة. لا تدخل أيام الغياب ضمن إجمالي المجهود.</p><div id="shiftPeriodSummary"></div></article><h3>مجهود الأفراد</h3><p class="muted">يُحسب المجهود لكل فرد شارك في الدورية مرة واحدة في السجل، ويُحسب الغياب الفعلي بالأيام دون تكرار الأيام المتداخلة.</p><div id="performanceResults"></div></section></div>
-<div id="workSchedulePage" class="hidden"><section><h2>جدول العمل والاستلامات</h2>
-<div id="workAnchorSetup" class="work-anchor hidden"><label>تاريخ أول استلام صباحي (الساعة 6 صباحًا)</label><p class="notice" id="workAnchorInput"></p><p id="workAnchorHijri" class="muted"></p><div class="actions"><button type="button" id="workAnchorSave" class="primary">حفظ بداية الدورة</button></div><p class="muted">اختر يوم أول استلام صباحي من التقويم أدناه، ثم اضغط حفظ بداية الدورة. يحفظ هذا الإعداد على الجهاز فقط.</p><p id="workAnchorStatus" class="muted" aria-live="polite"></p></div>
+<div id="workSchedulePage" class="hidden"><section><h2>جدول العمل والاستلامات</h2><div class="actions"><button type="button" id="workSettings" aria-expanded="false">⚙ إعدادات جدول العمل</button></div>
+<div id="workAnchorSetup" class="work-anchor hidden"><label>تاريخ أول استلام في الدورة (اختر اليوم من التقويم)</label><p class="notice" id="workAnchorInput"></p><p id="workAnchorHijri" class="muted"></p><h3>أيام الاستلام بالتسلسل</h3><div id="workShiftRows"></div><div class="actions"><button type="button" id="workAddShift">＋ إضافة يوم عمل</button></div><label>عدد أيام الأوف<input type="number" id="workOffCount" min="1" max="30" step="1"></label><p class="muted">اختر تاريخ أول يوم عمل من التقويم، ثم اضبط أوقات كل استلام وتسليم. إذا كان التسليم قبل وقت الاستلام فهو في اليوم التالي. التغيير يعيد حساب كل الشهور؛ الإعدادات تحفظ على هذا الجهاز فقط.</p><div class="actions"><button type="button" id="workAnchorSave" class="primary">حفظ إعدادات الدورة</button><button type="button" id="workCancelSettings">إلغاء</button></div><p id="workAnchorStatus" class="muted" aria-live="polite"></p></div>
 <div class="work-month"><button type="button" id="workPrev" aria-label="الشهر السابق">السابق</button><strong id="workMonthTitle"></strong><button type="button" id="workNext" aria-label="الشهر التالي">التالي</button></div>
 <div class="actions"><button type="button" id="workToday">اليوم</button></div>
 <div class="work-legend"><span style="background:#d9eee1">أيام الاستلام (صباحي / عصري / ليلي)</span><span style="background:#eee9f5">أيام الأوف</span><span>الراحة تظهر في تفاصيل اليوم</span></div>
@@ -445,29 +445,62 @@ const oldMemberOptions=updateMemberOptions;updateMemberOptions=function(){oldMem
  const dateFromIso=iso=>new Date(iso+'T00:00:00Z');
  const isoFromDate=d=>d.toISOString().slice(0,10);
  const validIso=iso=>typeof iso==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(iso)&&Number.isFinite(dateFromIso(iso).getTime())&&isoFromDate(dateFromIso(iso))===iso;
- let anchor='';try{const stored=localStorage.getItem(key);if(validIso(stored))anchor=stored}catch(e){}
+ const settingsKey='shift-work-cycle-settings-v2';
+ const defaults=[{start:'06:00',end:'14:00'},{start:'14:00',end:'22:00'},{start:'22:00',end:'06:00'}];
+ const validTime=t=>typeof t==='string'&&/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(t);
+ const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
+ function validPattern(shifts,off){return Array.isArray(shifts)&&shifts.length>=1&&shifts.length<=14&&Number.isInteger(off)&&off>=1&&off<=30&&shifts.every(v=>v&&validTime(v.start)&&validTime(v.end))&&shifts.every((v,i)=>!i||mins(shifts[i-1].end)>mins(shifts[i-1].start)||mins(shifts[i-1].end)<=mins(v.start))}
+ let anchor='',shifts=defaults.map(v=>({...v})),off=3;
+ try{const stored=localStorage.getItem(key);if(validIso(stored))anchor=stored;const cfg=JSON.parse(localStorage.getItem(settingsKey)||'null');if(cfg&&validIso(cfg.anchor)&&validPattern(cfg.shifts,cfg.off)){anchor=cfg.anchor;shifts=cfg.shifts;off=cfg.off}}catch(e){}
+ let settingsOpen=!anchor;
  let selected=today(),month=dateFromIso(selected);month.setUTCDate(1);
  const monthFmt=new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{timeZone:'UTC',month:'long',year:'numeric'});
  const weekdayFmt=new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{timeZone:'UTC',weekday:'long'});
  const gregFmt=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'});
- function phase(iso,start=anchor){if(!validIso(start))return -1;const delta=Math.round((dateFromIso(iso)-dateFromIso(start))/dayMs);return ((delta%6)+6)%6}
- const phases=[
- {name:'صباحي',cls:'work-on',short:'06–14',items:['أوف: 12 منتصف الليل إلى 6 صباحًا','استلام: 6 صباحًا','تسليم: 2 ظهرًا','راحة: 2 ظهرًا إلى نهاية اليوم']},
- {name:'عصري',cls:'work-on',short:'14–22',items:['راحة: منتصف الليل إلى 2 ظهرًا','استلام: 2 ظهرًا','تسليم: 10 مساءً','راحة: 10 مساءً إلى نهاية اليوم']},
- {name:'ليلي',cls:'work-on',short:'22–06',items:['راحة: منتصف الليل إلى 10 مساءً','استلام: 10 مساءً','العمل يستمر حتى 6 صباح اليوم التالي']},
- {name:'أوف',cls:'work-off',short:'من 06:00',items:['استكمال الوردية الليلية من اليوم السابق','تسليم: 6 صباحًا','بداية أوف لمدة 72 ساعة: 6 صباحًا']},
- {name:'أوف',cls:'work-off',short:'24 ساعة',items:['أوف طوال اليوم']},
- {name:'أوف',cls:'work-off',short:'24 ساعة',items:['أوف طوال اليوم ويستمر إلى 6 صباح اليوم التالي']}
- ];
+
+ function phase(iso,start=anchor){if(!validIso(start))return -1;const delta=Math.round((dateFromIso(iso)-dateFromIso(start))/dayMs),n=shifts.length+off;return ((delta%n)+n)%n}
+ function dayInfo(p){
+  if(p<0)return null;
+  const count=shifts.length,n=count+off,prev=(p+n-1)%n,prior=shifts[prev],current=shifts[p];
+  const carry=prior&&mins(prior.end)<=mins(prior.start),carryEnd=carry?mins(prior.end):0;
+  const items=[];
+  if(carry){items.push('استكمال وردية اليوم السابق؛ التسليم: '+prior.end+' (بتوقيت 24 ساعة)')}
+  if(current){
+   const a=mins(current.start),b=mins(current.end),overnight=b<=a;
+   if(a>carryEnd)items.push((p===0?'أوف':'راحة')+': '+(carry?prior.end:'00:00')+' – '+current.start);
+   items.push('استلام: '+current.start,'تسليم: '+current.end+(overnight?' (اليوم التالي)':''));
+   if(!overnight&&b<1440)items.push((p===count-1?'أوف':'راحة')+': '+current.end+' – 24:00');
+   return {name:a<720?'صباحي':a<1080?'عصري':'ليلي',cls:'work-on',short:current.start.replace(':00','')+'–'+current.end.replace(':00',''),items};
+  }
+  if(carry){items.push('بداية الأوف: '+prior.end);return {name:'أوف',cls:'work-off',short:'من '+prior.end,items}}
+  items.push('أوف طوال اليوم');if(p===n-1)items.push('الاستلام القادم: '+shifts[0].start+' في اليوم التالي');
+  return {name:'أوف',cls:'work-off',short:'24 ساعة',items};
+ }
+ function renderSettingsRows(values){
+  const root=$('workShiftRows');root.replaceChildren();
+  values.forEach((v,i)=>{
+   const row=document.createElement('div');row.className='grid';row.style.cssText='margin:8px 0;padding:8px;border:1px solid #dae5e1;border-radius:10px';
+   const title=document.createElement('strong');title.className='wide';title.textContent='يوم العمل '+(i+1);row.append(title);
+   for(const [k,label] of [['start','الاستلام'],['end','التسليم']]){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type='time';input.value=v[k];input.dataset.workTime=k;l.append(input);row.append(l)}
+   if(values.length>1){const b=document.createElement('button');b.type='button';b.className='wide';b.textContent='حذف هذا اليوم';b.onclick=()=>{const list=readSettingsRows();list.splice(i,1);renderSettingsRows(list)};row.append(b)}
+   root.append(row);
+  });
+ }
+ function readSettingsRows(){return [...$('workShiftRows').children].map(row=>({start:row.querySelector('[data-work-time="start"]').value,end:row.querySelector('[data-work-time="end"]').value}))}
+ function loadSettingsFields(){renderSettingsRows(shifts);$('workOffCount').value=String(off)}
+ function selectDate(iso){selected=iso;month=dateFromIso(iso);month.setUTCDate(1)}
  function detail(){
   const root=$('workDayDetail');root.replaceChildren();
   const title=document.createElement('h3');title.textContent=weekdayFmt.format(dateFromIso(selected))+' | '+hijriText(selected)+' | '+gregFmt.format(dateFromIso(selected))+' م';root.append(title);
   const p=phase(selected);
-  const items=p<0?['حدد تاريخ أول استلام صباحي لتوليد جدولك.']:phases[p].items;
+  const items=p<0?['حدد تاريخ أول استلام لتوليد جدولك.']:dayInfo(p).items;
   for(const item of items){const el=document.createElement('p');el.textContent=item;root.append(el)}
  }
  function paint(){
-  $('workAnchorSetup').classList.toggle('hidden',validIso(anchor));
+  $('workAnchorSetup').classList.toggle('hidden',!settingsOpen);
+  $('workSettings').setAttribute('aria-expanded',String(settingsOpen));
+  $('workSettings').textContent=settingsOpen?'إغلاق الإعدادات':'⚙ إعدادات جدول العمل';
+  $('workCancelSettings').classList.toggle('hidden',!anchor);
   $('workAnchorInput').textContent='اليوم المحدد: '+hijriText(selected)+' | '+gregFmt.format(dateFromIso(selected))+' م';
   $('workAnchorHijri').textContent=anchor?'بداية الدورة المحفوظة: '+hijriText(anchor)+' | '+gregFmt.format(dateFromIso(anchor))+' م':'لم تُحفظ بداية الدورة بعد.';
   $('workMonthTitle').textContent=monthFmt.format(month);
@@ -476,7 +509,7 @@ const oldMemberOptions=updateMemberOptions;updateMemberOptions=function(){oldMem
   for(let i=0;i<month.getUTCDay();i++){const e=document.createElement('span');grid.append(e)}
   const y=month.getUTCFullYear(),m=month.getUTCMonth(),last=new Date(Date.UTC(y,m+1,0)).getUTCDate();
   for(let d=1;d<=last;d++){
-   const iso=isoFromDate(new Date(Date.UTC(y,m,d))),h=hijriParts(iso),p=phase(iso),info=phases[p];
+   const iso=isoFromDate(new Date(Date.UTC(y,m,d))),h=hijriParts(iso),p=phase(iso),info=dayInfo(p);
    const b=document.createElement('button');b.type='button';b.className='work-day '+(info?info.cls:'work-unset')+(iso===selected?' work-selected':'')+(iso===today()?' work-today':'');b.setAttribute('aria-pressed',String(iso===selected));
    const g=document.createElement('b');g.textContent=d+' م';const ht=document.createElement('small');ht.textContent=h?h[2]+'/'+h[1]+' هـ':'';const n=document.createElement('span');n.textContent=info?info.name:'—';const t=document.createElement('small');t.textContent=info?info.short:'';
    b.append(g,ht,n,t);b.setAttribute('aria-label',hijriText(iso)+'، '+gregFmt.format(dateFromIso(iso))+'، '+n.textContent);b.onclick=()=>{selected=iso;paint()};grid.append(b);
@@ -485,11 +518,22 @@ const oldMemberOptions=updateMemberOptions;updateMemberOptions=function(){oldMem
  function move(delta){month.setUTCMonth(month.getUTCMonth()+delta,1);selected=isoFromDate(month);paint()}
  $('workPrev').onclick=()=>move(-1);$('workNext').onclick=()=>move(1);
  $('workToday').onclick=()=>{selected=today();month=dateFromIso(selected);month.setUTCDate(1);paint()};
- $('workAnchorSave').onclick=()=>{const value=selected;if(!validIso(value)){alert('حدد تاريخ بداية صحيحًا من التقويم');return}if(anchor&&anchor!==value&&!confirm('هل تريد تغيير بداية دورة العمل المحفوظة إلى '+hijriText(value)+'؟'))return;try{localStorage.setItem(key,value)}catch(e){$('workAnchorStatus').textContent='تعذر حفظ البداية على الجهاز.';return}anchor=value;selected=value;month=dateFromIso(selected);month.setUTCDate(1);$('workAnchorStatus').textContent='تم حفظ بداية الدورة على هذا الجهاز.';paint()};
- function closeSchedule(){$('workSchedulePage').classList.add('hidden');$('workScheduleTab').classList.remove('active')}
+
+ $('workSettings').onclick=()=>{if(settingsOpen&&anchor){settingsOpen=false;paint();return}settingsOpen=true;if(anchor)selectDate(anchor);loadSettingsFields();paint()};
+ $('workCancelSettings').onclick=()=>{settingsOpen=false;paint()};
+ $('workAddShift').onclick=()=>{const list=readSettingsRows();if(list.length>=14){alert('الحد الأقصى 14 يوم عمل');return}list.push({start:'06:00',end:'14:00'});renderSettingsRows(list)};
+ $('workAnchorSave').onclick=()=>{
+  const value=selected,list=readSettingsRows(),days=Number($('workOffCount').value);
+  if(!validIso(value)||!validPattern(list,days)){alert('تحقق من أوقات الاستلام والتسليم وعدم تداخل الورديات، وحدد عدد أيام الأوف من 1 إلى 30.');return}
+  const changed=anchor!==value||JSON.stringify(list)!==JSON.stringify(shifts)||days!==off;
+  if(anchor&&changed&&!confirm('سيُعاد حساب التقويم لجميع الشهور وفق الدورة الجديدة. هل تريد حفظ التغيير؟'))return;
+  try{localStorage.setItem(settingsKey,JSON.stringify({anchor:value,shifts:list,off:days}))}catch(e){$('workAnchorStatus').textContent='تعذر حفظ الإعدادات على الجهاز.';return}
+  anchor=value;shifts=list;off=days;settingsOpen=false;selectDate(value);$('workAnchorStatus').textContent='تم الحفظ على هذا الجهاز.';paint();
+ };
+ function closeSchedule(){settingsOpen=!anchor;$('workSchedulePage').classList.add('hidden');$('workScheduleTab').classList.remove('active')}
  const previousShow=show;show=function(list){closeSchedule();return previousShow(list)};
  for(const id of ['membersTab','backupTab','performanceTab']){const old=$(id).onclick;$(id).onclick=function(e){closeSchedule();return old.call(this,e)}}
- $('workScheduleTab').onclick=()=>{for(const id of ['formPage','listPage','membersPage','backupPage','performancePage'])$(id).classList.add('hidden');for(const id of ['newTab','listTab','membersTab','backupTab','performanceTab'])$(id).classList.remove('active');$('workSchedulePage').classList.remove('hidden');$('workScheduleTab').classList.add('active');paint()};
+ $('workScheduleTab').onclick=()=>{for(const id of ['formPage','listPage','membersPage','backupPage','performancePage'])$(id).classList.add('hidden');for(const id of ['newTab','listTab','membersTab','backupTab','performanceTab'])$(id).classList.remove('active');$('workSchedulePage').classList.remove('hidden');$('workScheduleTab').classList.add('active');settingsOpen=!anchor;if(settingsOpen)loadSettingsFields();paint()};
 })();
 
 </script></html>
