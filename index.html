@@ -15,7 +15,7 @@ nav{flex-wrap:wrap}nav button{flex:1 1 28%}.perf-card{border:1px solid #dae5e1;b
 <div class="work-anchor"><label>تاريخ أول استلام صباحي (الساعة 6 صباحًا)</label><p class="notice" id="workAnchorInput"></p><p id="workAnchorHijri" class="muted"></p><div class="actions"><button type="button" id="workAnchorSave" class="primary">حفظ بداية الدورة</button></div><p class="muted">اختر يوم أول استلام صباحي من التقويم أدناه، ثم اضغط حفظ بداية الدورة. يحفظ هذا الإعداد على الجهاز فقط.</p><p id="workAnchorStatus" class="muted" aria-live="polite"></p></div>
 <div class="work-month"><button type="button" id="workPrev" aria-label="الشهر السابق">السابق</button><strong id="workMonthTitle"></strong><button type="button" id="workNext" aria-label="الشهر التالي">التالي</button></div>
 <div class="actions"><button type="button" id="workToday">اليوم</button></div>
-<div class="work-legend"><span style="background:#d9eee1">صباحي / عصري</span><span style="background:#dce6f7">ليلي / تسليم</span><span style="background:#eee9f5">أوف</span><span>الراحة تظهر في تفاصيل اليوم</span></div>
+<div class="work-legend"><span style="background:#d9eee1">أيام الاستلام (صباحي / عصري / ليلي)</span><span style="background:#eee9f5">أيام الأوف</span><span>الراحة تظهر في تفاصيل اليوم</span></div>
 <div id="workCalendar" class="work-calendar"></div><div id="workDayDetail" class="work-detail" aria-live="polite"></div></section></div>
 </main>
 <script>
@@ -454,8 +454,8 @@ const oldMemberOptions=updateMemberOptions;updateMemberOptions=function(){oldMem
  const phases=[
  {name:'صباحي',cls:'work-on',short:'06–14',items:['أوف: 12 منتصف الليل إلى 6 صباحًا','استلام: 6 صباحًا','تسليم: 2 ظهرًا','راحة: 2 ظهرًا إلى نهاية اليوم']},
  {name:'عصري',cls:'work-on',short:'14–22',items:['راحة: منتصف الليل إلى 2 ظهرًا','استلام: 2 ظهرًا','تسليم: 10 مساءً','راحة: 10 مساءً إلى نهاية اليوم']},
- {name:'ليلي',cls:'work-night',short:'22–24',items:['راحة: منتصف الليل إلى 10 مساءً','استلام: 10 مساءً','العمل يستمر حتى 6 صباح اليوم التالي']},
- {name:'تسليم / أوف',cls:'work-night',short:'00–06',items:['استكمال الوردية الليلية من اليوم السابق','تسليم: 6 صباحًا','بداية أوف لمدة 72 ساعة: 6 صباحًا']},
+ {name:'ليلي',cls:'work-on',short:'22–06',items:['راحة: منتصف الليل إلى 10 مساءً','استلام: 10 مساءً','العمل يستمر حتى 6 صباح اليوم التالي']},
+ {name:'أوف',cls:'work-off',short:'من 06:00',items:['استكمال الوردية الليلية من اليوم السابق','تسليم: 6 صباحًا','بداية أوف لمدة 72 ساعة: 6 صباحًا']},
  {name:'أوف',cls:'work-off',short:'24 ساعة',items:['أوف طوال اليوم']},
  {name:'أوف',cls:'work-off',short:'24 ساعة',items:['أوف طوال اليوم ويستمر إلى 6 صباح اليوم التالي']}
  ];
